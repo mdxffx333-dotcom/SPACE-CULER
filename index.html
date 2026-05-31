@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REDMAGIC 9S PRO - LEVEL 2 SOUND</title>
+    <style>
+        :root {
+            --rm-red: #ff0033;
+            --rm-gold: #ffaa00;
+            --rm-cyan: #00ffff;
+            --panel-bg: rgba(6, 6, 10, 0.98);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0; padding: 0;
+            font-family: 'Impact', 'Arial Black', sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: transparent;
+            color: #fff;
+            display: flex;
+            justify-content: flex-end;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* PAINEL LATERAL */
+        .redmagic-sidebar {
+            width: 340px;
+            height: 100vh;
+            background: var(--panel-bg);
+            border-left: 5px solid var(--rm-red);
+            box-shadow: -15px 0 40px rgba(255, 0, 51, 0.5);
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            overflow-y: auto;
+        }
+
+        .redmagic-sidebar::-webkit-scrollbar { width: 5px; }
+        .redmagic-sidebar::-webkit-scrollbar-thumb { background: var(--rm-red); border-radius: 3px; }
+
+        /* HUD SUPERIOR */
+        .rm-header {
+            text-align: center;
+            border-bottom: 2px solid #1a1a26;
+            padding-bottom: 10px;
+            flex-shrink: 0;
+        }
+
+        .rm-logo {
+            font-size: 22px;
+            color: #fff;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px var(--rm-red);
+        }
+        .rm-logo span { color: var(--rm-red); }
+
+        .hardware-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .hud-box {
+            background: #0d0d14;
+            border: 1px solid #222;
+            padding: 6px 2px;
+            text-align: center;
+            border-radius: 4px;
+        }
+        .hud-title { font-size: 10px; color: #666; font-family: sans-serif; font-weight: bold; }
+        .hud-value { display: block; font-size: 14px; color: var(--rm-cyan); }
+
+        /* TURBO COOLER CARD */
+        .cooler-card {
+            background: linear-gradient(180deg, #090e17 0%, #03050a 100%);
+            border: 2px solid #142033;
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .fan-chassis {
+            width: 70px; height: 70px;
+            border: 4px dashed #333;
+            border-radius: 50%;
+            margin: 6px auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .fan-core {
+            width: 48px; height: 48px;
+            background: repeating-conic-gradient(from 0deg, #444 0deg 30deg, transparent 30deg 60deg);
+            border-radius: 50%;
+        }
+
+        .fan-running { border-color: #00ffff !important; box-shadow: 0 0 15px rgba(0, 255, 255, 0.4); }
+        .fan-running .fan-core { animation: rotate-fan 0.04s linear infinite; background: repeating-conic-gradient(from 0deg, #00ffff 0deg 30deg, transparent 30deg 60deg); }
+
+        /* CATEGORIAS */
+        .category-title {
+            font-size: 11px;
+            color: var(--rm-gold);
+            letter-spacing: 1px;
+            margin-top: 12px;
+            margin-bottom: 4px;
+            border-left: 3px solid var(--rm-gold);
+            padding-left: 6px;
+            text-transform: uppercase;
+        }
+
+        /* OPÇÕES / SWITCHES */
+        .tactic-row {
+            background: #06060a;
+            border: 1px solid #14141f;
+            border-radius: 6px;
+            padding: 8px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+            cursor: pointer;
+        }
+
+        .tactic-label { font-size: 13px; color: #eee; letter-spacing: 0.5px; }
+        .tactic-desc { font-size: 9.5px; color: #555; font-family: sans-serif; margin-top: 1px; }
+
+        .slider-switch {
+            position: relative;
+            width: 46px; height: 24px;
+            background-color: #141419;
+            border-radius: 12px;
+            border: 2px solid #2a2a30;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .slider-knob {
+            position: absolute;
+            top: 2px; left: 2px;
+            width: 16px; height: 16px;
+            background-color: #555;
+            border-radius: 50%;
+            transition: transform 0.2s, background-color 0.2s;
+        }
+
+        .tactic-row.active-state { border-color: var(--rm-red); background: #100104; }
+        .tactic-row.active-state .slider-switch { background-color: #30000a; border-color: var(--rm-red); }
+        .tactic-row.active-state .slider-knob { transform: translateX(22px); background-color: var(--rm-red); box-shadow: 0 0 8px var(--rm-red); }
+
+        .launch-master {
+            background: linear-gradient(135deg, #500 0%, var(--rm-red) 100%);
+            border: none; color: #fff;
+            padding: 14px; border-radius: 6px;
+            font-size: 15px; cursor: pointer;
+            text-align: center; font-weight: bold;
+            box-shadow: 0 0 15px rgba(255, 0, 51, 0.4);
+            margin-top: 10px; letter-spacing: 1px;
+            flex-shrink: 0;
+        }
+
+        @keyframes rotate-fan { 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body onclick="forçarDesbloqueioSom()">
+
+    <div class="redmagic-sidebar">
+        
+        <div class="rm-header">
+            <div class="rm-logo">REDMAGIC <span>9S PRO</span></div>
+            <div class="hardware-grid">
+                <div class="hud-box"><span class="hud-title">FPS</span><span class="hud-value" id="fps-v">60</span></div>
+                <div class="hud-box"><span class="hud-title">TELA</span><span class="hud-value" id="hz-v">60Hz</span></div>
+                <div class="hud-box"><span class="hud-title">COOLER</span><span class="hud-value" id="rpm-v">OFF</span></div>
+            </div>
+        </div>
+
+        <!-- COOLER TURBO -->
+        <div class="cooler-card">
+            <div class="tactic-label" style="font-size: 11px; color: #ff0033;">SUPRA 2JZ ENGINE BLOCK</div>
+            <div class="fan-chassis" id="fan-motor"><div class="fan-core"></div></div>
+            <div style="display: flex; justify-content: center; margin-top: 4px;">
+                <div class="slider-switch" id="cooler-toggle" onclick="controlarCooler()"><div class="slider-knob" id="cooler-knob"></div></div>
+            </div>
+        </div>
+
+        <!-- CATEGORIA 1: HARDWARE & OVERCLOCK (7 OPÇÕES) -->
+        <div class="category-title">Hardware & Overclock</div>
+        <div class="tactic-row" onclick="alternarFuncao(this, 'DIABLO_CPU')">
+            <div><div class="tactic-label">Modo Diablo CPU</div><div class="tactic-desc">Força clock máximo no processador</div></div>
+            <div class="slider-switch"><div class="slider-knob"></div></div>
+        </div>
+        <div class="tactic-row" onclick="alternarFuncao(this, 'DIABLO_GPU')">
+            <div><div class="tactic-label">Modo Diablo GPU</div><div class="tactic-desc">Acelera o motor gráfico ao limite estável</div></div>
+            <div class="slider-switch"><div class="slider-knob"></div></div>
+        </div>
+        <div class="tactic-row" onclick="alternarFuncao(this, 'MODO_CACA')">
+            <div><div class="tactic-label">Modo Caça (Hunt)</div><div class="tactic-desc">Otimização de contraste para alvos escondidos</div></div>
+            <div class="slider-switch"><div class="slider-knob"></div></div>
+        </div>
+        <div class="tactic-row" onclick="alternarFuncao(this, 'FIX_VOLT')">
+            <div><div class="tactic-label">Estabilizar Voltagem</div><div class="tactic-desc">Evita quedas bruscas de energia na CPU</div></div>
+            <div class="slider-switch"><div class="slider-knob"></div></div>
+        </div>
+        <div class="tactic-row" onclick="alternarFuncao(this, 'CPU_PRIORITY')">
+            <div><div class="tactic-label">Prioridade Física</div><div class="tactic-desc">Foca os núcleos potentes no jogo ativo</div></div>
+            <div class="slider-switch"><div class="slider-knob"></div></div>
+        </div>
+        <div class="tactic-row" onclick="alternarFuncao(this, 'BYPASS_THERMAL')">
+            <div><div class="tactic-label">Termostato Bypass</div><div class="tactic-desc">Ignora travas térmicas nativas do sistema</div></div>
+            <div class="slider-switch"><div class="slider-knob"></div></div>
+        </div>
+        <div class="tactic-row" onclick="alternarFuncao(this, 'BATTERY_NO_THROTTLE')">
+            <div><div class="tactic-label">Ignorar Alerta Bateria</div><div class="tactic-desc">Impede limitação de fps com bateria baixa</div></div>
+            <div class="slider-switch"><div class="slider-knob"></div></div>
+        </div>
+
+        <!-- CATEGORIA 2: DISPLAY & FLUIDEZ (6 OPÇÕES) -->
+        <div class="category-title">Display & Fluidez</div>
+        <div class="tactic-row" onclick="alternarFuncao(this, 'FORCE_120HZ')">
+            <div><div class="tactic-label">Forçar 120Hz Real</div><div class="tactic-desc">Sincroniza o painel para fluidez máxima</div></div>
+            <div class="slider-switch"><div class="slider-knob"></div></div>
+        </div>
+        <div class="tactic-row" onclick="alternarFuncao(this, 'FIX_FRAMETIME')">
+            <div><div class="tactic-label">Otimizar Frame-Time</div><div class="tactic-desc">Estabiliza variações de quadros por segundo</div></div>
+            <div class="slider-switch"><div class="slider-knob"></div></div>
+        </div>
+        <div class="tactic-row" onclick="alternarFuncao(this, 'SMOOTH_EDGE')">
+            <div><div class="tactic-label">Anti-Aliasing Tático</div><div class="tactic-desc">Suaviza serrilhados de renderização</div></div>
+            <div class="slider-switch"><div class="slider-knob"></div></div>
+        </div>
+        <div class="tactic-row" onclick="alternarFuncao(this, 'SHADOW_LIGHT')">
+            <div><div class="tactic-label">Contraste Dinâmico</div><div class="tactic-desc">Clareia cantos escuros e sombras de mapas</div></div>
+            <div class="slider-switch"><div class="slider-knob"></div></div>
+        </div>
+        <div class="tactic-row" onclick="alternarFuncao(this, 'SUPER_RENDER')">
+            <div><div class="tactic-label">Filtro Super Render</div><div class="tactic-desc">Aplica nitidez realista em gráficos 3D</div></div>
+            <div class="slider-switch"><div class="slider-knob"></div></div>
+        </div>
+        <div class="tactic-row" onclick="alternarFuncao(this, 'LOCK_BRIGHTNESS')">
+            <div><div class="tactic-label">Travar Brilho Máximo</div><div class="tactic-desc">Impede o escurecimento automático térmico</div></div>
+            <div class="slider-switch"><div class="slider-knob"></div></div>
+        </div>
+
+        <!-- CATEGORIA 3: TOQUE & SENSIBILIDADE (6 OPÇÕES) -->
+        <div class="category-title">Toque & Sensibilidade</div>
+        <div class="tactic-row" onclick="alternarFuncao(this, 'TOUCH_960HZ')">
+            <div><div class="tactic-label">Touch Scan 960Hz</div><div class="tactic-desc">Eleva a taxa de resposta do toque digital</div></div>
+            <div class="slider-switch"><div class="slider-knob"></div></div>
+        </div>
+        <div class="tactic-row" onclick="alternarFuncao(this, 'ZERO_LATENCY_TOUCH')">
+            <div><div class="tactic-label">Filtro de Delay Touch</div><div class="tactic-desc">Minimiza o atraso físico de cliques</div></div>
+            <div class="slider-switch"><div class="slider-knob"></div></div>
+        </div>
+        <div class="tactic-row" onclick="alternarFuncao(this, 'PIXEL_ACCURACY')">
+            <div><div class="tactic-label">Calibrador de Pixel</div><div class="tactic-desc">Precisão absoluta para arrastes curtos</div></div>
+            <div class="slider-switch"><div class="slider-knob"></div></div>
+        </div>
+        <div class="tactic-row" onclick="alternarFuncao(this, 'XY_BALANCE')">
+            <div><div class="tactic-label">Suavizar Eixo X/Y</div><div class="tactic-desc">Equilibra estabilidade de mira vertical</div></div>
+            <div class="slider-switch"><div class="slider-knob"></div></div>
+        </div>
+        <div class="tactic-row" onclick="alternarFuncao(this, 'SWEAT_FILTER')">
+            <div><div class="tactic-label">Estabilizar Deslize</div><div class="tactic-desc">Corrige falhas de leitura por umidade</div></div>
+            <div class="slider-switch"><div class="slider-knob"></div></div>
+        </div>
+        <div class="tactic-row" onclick="alternarFuncao(this, 'LINEAR_ACCEL')">
+            <div><div class="tactic-label">Aceleração Linear</div><div class="tactic-desc">Mantém movimentação de mira uniforme</div></div>
+            <div class="slider-switch"><div class="slider-knob"></div></div>
+        </div>
+
+        <!-- CATEGORIA 4: REDE & LATÊNCIA (5 OPÇÕES) -->
+        <div class="category-title">Rede & Latência</div>
+        <div class="tactic-row" onclick="alternarFuncao(this, 'DUAL_CHANNEL')">
+            <div><div class="tactic-label">Modo Canal Duplo</div><div class="tactic-desc">Combina redes Wi-Fi e 4G/5G juntas</div></div>
+            <div class="slider-switch"><div class="slider-knob"></div></div>
+        </div>
+        <div class="tactic-row" onclick="alternarFuncao(this, 'FIX_BULLET_REG')">
+            <div><div class="tactic-label">Anti-Packet Loss</div><div class="tactic-desc">Evita perda de dados e tiros falsos</div></div>
+            <div class="slider-switch"><div class="slider-knob"></div></div>
+        </div>
+        <div class="tactic-row" onclick="alternarFuncao(this, 'ANTENNA_BOOST')">
+            <div><div class="tactic-label">Isolar Antena</div><div class="tactic-desc">Amplifica recepção física de sinal de rede</div></div>
+            <div class="slider-switch"><div class="slider-knob"></div></div>
+        </div>
+        <div class="tactic-row" onclick="alternarFuncao(this, 'GAMING_DNS')">
+            <div><div class="tactic-label">DNS Fast Gaming</div><div class="tactic-desc">Aplica rotas otimizadas de baixa latência</div></div>
+            <div class="slider-switch"><div class="slider-knob"></div></div>
+        </div>
+        <div class="tactic-row" onclick="alternarFuncao(this, 'UDP_PRIORITY')">
+            <div><div class="tactic-label">Priorizar Pacotes UDP</div><div class="tactic-desc">Acelera troca de dados com servidores de FPS</div></div>
+            <div class="slider-switch"><div class="slider-knob"></div></div>
+        </div>
+
+        <!-- CATEGORIA 5: OTIMIZAÇÃO DE MEMÓRIA (6 OPÇÕES) -->
+        <div class="category-title">Otimização de Memória</div>
+        <div class="tactic-row" onclick="alternarFuncao(this, 'LOCK_RAM')">
+            <div><div class="tactic-label">RAM Dedicada</div><div class="tactic-desc">Bloqueia o jogo na memória RAM activa</div></div>
+            <div class="slider-switch"><div class="slider-knob"></div></div>
+        </div>
+        <div class="tactic-row" onclick="alternarFuncao(this, 'PURGE_DALVIK')">
+            <div><div class="tactic-label">Purgar Lixo Dalvik</div><div class="tactic-desc">Zera cache obsoleto do sistema Android</div></div>
+            <div class="slider-switch"><div class="slider-knob"></div></div>
+        </div>
+        <div class="tactic-row" onclick="alternarFuncao(this, 'AUTO_CLEAN_HEAP')">
+            <div><div class="tactic-label">Limpar Heap Ociosa</div><div class="tactic-desc">Esvazia resíduos eletrônicos de segundo plano</div></div>
+            <div class="slider-switch"><div class="slider-knob"></div></div>
+        </div>
+        <div class="tactic-row" onclick="alternarFuncao(this, 'FORCE_GC')">
+            <div><div class="tactic-label">Forçar Garbage Collector</div><div class="tactic-desc">Chama varredura agressiva na RAM</div></div>
+            <div class="slider-switch"><div class="slider-knob"></div></div>
+        </div>
+        <div class="tactic-row" onclick="alternarFuncao(this, 'DISABLE_APP_LOGS')">
+            <div><div class="tactic-label">Desativar Logs</div><div class="tactic-desc">Pausa gravações internas de erro do celular</div></div>
+            <div class="slider-switch"><div class="slider-knob"></div></div>
+        </div>
+        <div class="tactic-row" onclick="alternarFuncao(this, 'VIRTUAL_VRAM')">
+            <div><div class="tactic-label">VRAM Virtual +4GB</div><div class="tactic-desc">Aloca espaço interno para auxiliar a RAM</div></div>
+            <div class="slider-switch"><div class="slider-knob"></div></div>
+        </div>
+
+        <button class="launch-master" onclick="ejecutarGameSpace()">INJETAR E INICIAR FF</button>
+
+    </div>
+
+    <script>
+        // MOTOR DE ÁUDIO RECALIBRADO PARA NÍVEL 2 (FORTE E LIMPO)
+        let somCtx = null;
+        let somGeral = null;
+        let motorOsc1 = null;
+        let motorOsc2 = null;
+        let turboAssobio = null;
+        let coolerAtivo = false;
+
+        function forçarDesbloqueioSom() {
+            if (!somCtx) {
+                somCtx = new (window.AudioContext || window.webkitAudioContext)();
+                somGeral = somCtx.createGain();
+                somGeral.gain.setValueAtTime(2.0, somCtx.currentTime); // AJUSTADO PARA VOLUME 2.0
+                somGeral.connect(somCtx.destination);
+            }
+            if (somCtx.state === 'suspended') {
+                somCtx.resume();
+            }
+        }
+
+        // SIMULAÇÃO DO MOTOR DO CARRO
+        function ligarMotorFisico() {
+            forçarDesbloqueioSom();
+            if (motorOsc1) return;
+
+            motorOsc1 = somCtx.createOscillator();
+            motorOsc1.type = "sawtooth";
+            motorOsc1.frequency.setValueAtTime(80, somCtx.currentTime); 
+
+            motorOsc2 = somCtx.createOscillator();
+            motorOsc2.type = "triangle";
+            motorOsc2.frequency.setValueAtTime(160, somCtx.currentTime); 
+
+            turboAssobio = somCtx.createOscillator();
+            turboAssobio.type = "sine";
+            turboAssobio.frequency.setValueAtTime(1100, somCtx.currentTime);
+
+            let filtro = somCtx.createBiquadFilter();
+            filtro.type = "lowpass";
+            filtro.frequency.setValueAtTime(400, somCtx.currentTime);
+
+            motorOsc1.connect(filtro);
+            motorOsc2.connect(filtro);
+            turboAssobio.connect(somGeral);
+            filtro.connect(somGeral);
+
+            motorOsc1.start(0);
+            motorOsc2.start(0);
+            turboAssobio.start(0);
+        }
+
+        function desligarMotorFisico() {
+            if (motorOsc1) { motorOsc1.stop(); motorOsc1.disconnect(); motorOsc1 = null; }
+            if (motorOsc2) { motorOsc2.stop(); motorOsc2.disconnect(); motorOsc2 = null; }
+            if (turboAssobio) { turboAssobio.stop(); turboAssobio.disconnect(); turboAssobio = null; }
+        }
+
+        // ESPIRRO DE VALVULA REALÍSTICO (STUTUTUTU) NO VOLUME 2
+        function soltarEspirroTurbo() {
+            if (!somCtx) return;
+            let tempo = somCtx.currentTime;
+            let ganhoEspirro = somCtx.createGain();
+            ganhoEspirro.connect(somGeral);
+
+            let bufferSize = somCtx.sampleRate * 0.8;
+            let buffer = somCtx.createBuffer(1, bufferSize, somCtx.sampleRate);
+            let dados = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) { dados[i] = Math.random() * 2 - 1; }
+
+            let fonte = somCtx.createBufferSource();
+            fonte.buffer = buffer;
+
+            let filtro = somCtx.createBiquadFilter();
+            filtro.type = "bandpass";
+            filtro.frequency.setValueAtTime(1700, tempo);
+
+            fonte.connect(filtro);
+            filtro.connect(ganhoEspirro);
+
+            // Sequência Ritmo STUTUTU calibrada para o nível equilibrado
+            ganhoEspirro.gain.setValueAtTime(2.0, tempo);
+            ganhoEspirro.gain.setValueAtTime(0.0, tempo + 0.08);
+            ganhoEspirro.gain.setValueAtTime(1.5, tempo + 0.14);
+            ganhoEspirro.gain.setValueAtTime(0.0, tempo + 0.22);
+            ganhoEspirro.gain.setValueAtTime(1.0, tempo + 0.28);
+            ganhoEspirro.gain.linearRampToValueAtTime(0.0, tempo + 0.6);
+
+            fonte.start(0);
+        }
+
+        function controlarCooler() {
+            forçarDesbloqueioSom();
+            coolerAtivo = !coolerAtivo;
+            
+            const m = document.getElementById('fan-motor');
+            const t = document.getElementById('cooler-toggle');
+            const k = document.getElementById('cooler-knob');
+            const rpm = document.getElementById('rpm-v');
+
+            if (coolerAtivo) {
+                m.classList.add('fan-running');
+                t.style.backgroundColor = '#00263d'; 
+                t.style.borderColor = '#00ffff';
+                k.style.transform = 'translateX(22px)'; 
+                k.style.backgroundColor = '#00ffff';
+                rpm.innerText = "22K RPM";
+                
+                ligarMotorFisico();
+                comunicarKodular("CONEXAO_COOLER:LIGAR");
+            } else {
+                m.classList.remove('fan-running');
+                t.style.backgroundColor = '#141419'; 
+                t.style.borderColor = '#2a2a30';
+                k.style.transform = 'translateX(0px)'; 
+                k.style.backgroundColor = '#555';
+                rpm.innerText = "OFF";
+                
+                desligarMotorFisico();
+                soltarEspirroTurbo();
+                comunicarKodular("CONEXAO_COOLER:DESLIGAR");
+            }
+        }
+
+        function alternarFuncao(elemento, comando) {
+            elemento.classList.toggle('active-state');
+            const isAtivo = elemento.classList.contains('active-state');
+            
+            if (comando === "FORCE_120HZ") {
+                document.getElementById('hz-v').innerText = isAtivo ? "120Hz" : "60Hz";
+            }
+
+            comunicarKodular(`TACTIC:${comando}:${isAtivo ? 'LIGADO' : 'DESLIGADO'}`);
+        }
+
+        function comunicarKodular(msg) {
+            if (window.AppInventor) { window.AppInventor.setWebViewString(msg); }
+        }
+
+        function ejecutarGameSpace() {
+            comunicarKodular("START_REDMAGIC_LAUNCHER");
+        }
+
+        setInterval(() => {
+            const maxFps = document.getElementById('hz-v').innerText === "120Hz" ? 120 : 60;
+            document.getElementById('fps-v').innerText = maxFps - Math.floor(Math.random() * 3);
+        }, 1300);
+    </script>
+</body>
+</html>
